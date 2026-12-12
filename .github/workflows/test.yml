@@ -60,7 +60,8 @@ jobs:
       - name: Test
         env:
           IFDD_TEST_VM_URL: http://127.0.0.1:8428
-        run: pytest -q
+        # coverage settings and the lower bound: [tool.coverage] in pyproject.toml
+        run: pytest -q --cov
 
   docs:
     name: Documentation (docs/en, docs/de)

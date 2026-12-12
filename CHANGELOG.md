@@ -2,6 +2,13 @@
 
 The version scheme follows the other IFDD repositories: `YY.MM.N`.
 
+## [26.12.11] - 2026-12-11
+
+- Version aligned across all ifdd-de repositories (26.12.11).
+- FastAPI `>=0.167.0,<0.168.0` (before `<0.163.0`).
+- CI measures the coverage, lower bound 95 % (`[tool.coverage]` in
+  `pyproject.toml`).
+
 ## [26.11.11] - 2026-11-24
 
 - Version aligned across all ifdd-de repositories (26.11.11); no change of

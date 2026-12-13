@@ -17,7 +17,8 @@ from support import DEG_C, HUMIDITY, PERCENT, STORE_H, STORE_T, TEMPERATURE, sam
 def _flush(vm_url):
     import httpx
 
-    httpx.get(vm_url.rstrip("/") + "/internal/force_flush", timeout=10)
+    # VictoriaMetrics v1.158.0 and later refuse GET here (405); a failed flush must not pass unnoticed.
+    httpx.post(vm_url.rstrip("/") + "/internal/force_flush", timeout=10).raise_for_status()
     time.sleep(1)
 
 

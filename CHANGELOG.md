@@ -1,6 +1,25 @@
 # Changelog
 
-The version scheme follows the other IFDD repositories: `YY.MM.N`.
+The version scheme follows the other IFDD repositories: `YY.MM.XY`, X is the
+variant (0 development/demo, 1 first production variant, …), Y the attempt;
+releases before 26.11.11 followed `YY.MM.N`.
+
+## [26.12.12] - 2026-12-13
+
+- Version aligned across all ifdd-de repositories (26.12.12).
+- VictoriaMetrics integration test: `force_flush` by POST with a check of
+  the answer (v1.158.0 refuses GET); the CI uses VictoriaMetrics v1.158.0.
+- New test: a property with several applicable units (W and kW).
+- Version scheme in the texts: `YY.MM.XY` (before `YY.MM.N`).
+- Bounds hold in the unit of `qudt:hasUnit` of the property. A value in
+  another applicable unit (kW where the bounds are in W, °C where they are in
+  K) is converted with `qudt:conversionMultiplier`/`qudt:conversionOffset` of
+  the unit service before the comparison; new module `units`, new setting
+  `IFDD_UNIT_URL` (default `http://unit/v1`). The unit service is asked only
+  when the units differ. A unit without conversion gives 422, an unreachable
+  unit service 502. Bounds without `qudt:hasUnit` are compared as before.
+- `PropertyRule` has `bounds_unit`, `check_unit` and `check_bounds`; `check`
+  keeps its behaviour (no conversion).
 
 ## [26.12.11] - 2026-12-11
 

@@ -45,7 +45,9 @@ Instanz beschreibt das Kapitel der Instanz ({ref}`ifdd-ts-api-index`).
   `ifdd_unit` (Reihenvertrag von `ifdd-ts`); weitere Labels gibt es nicht.
 - **Prüfungen.** Die Eigenschaft muss in ihrem Vokabular im type-Dienst
   stehen; die Einheit muss zu ihren zulässigen Einheiten gehören und der
-  Wert in ihren Grenzen liegen, wo das Vokabular sie nennt.
+  Wert in ihren Grenzen liegen, wo das Vokabular sie nennt. Die Grenzen
+  gelten in der Einheit von `qudt:hasUnit`; ein Wert in einer anderen
+  Einheit wird vorher mit den Faktoren des unit-Dienstes umgerechnet.
 - **Nur anhängen.** Es gibt kein PUT: VictoriaMetrics kann ein Sample nicht
   ersetzen. Mit eingeschalteter Deduplizierung (wie in `ifdd-ts`) bleibt von
   zwei Samples derselben Reihe und Zeit der größere Wert.

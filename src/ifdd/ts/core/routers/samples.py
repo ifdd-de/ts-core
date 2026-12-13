@@ -19,6 +19,7 @@ from ..errors import InvalidRequest, NotFound
 from ..openapi import error_responses
 from ..stores import Access, Forbidden, check_store_name, is_store_name
 from ..times import format_time, parse_time
+from ..units import check_sample
 from ..vocabulary import VocabularyError, rule_for
 
 router = APIRouter(prefix="/stores")
@@ -103,7 +104,7 @@ async def _check_vocabulary(samples: list[schemas.SampleIn]) -> None:
     for index, sample in enumerate(samples):
         try:
             rule = await rule_for(sample.ifdd_property)
-            rule.check(sample.ifdd_unit, sample.value)
+            await check_sample(rule, sample.ifdd_unit, sample.value)
         except VocabularyError as error:
             problems.append(f"samples[{index}]: {error}")
     if problems:

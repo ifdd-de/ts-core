@@ -34,6 +34,8 @@ class CoreSettings(BaseSettings):
     * ``IFDD_TS_VM_URL`` -- VictoriaMetrics;
     * ``IFDD_TYPE_URL`` -- the type service whose vocabularies define the
       properties of the samples.
+    * ``IFDD_UNIT_URL`` -- the unit service; asked only to convert a value
+      whose unit differs from the unit of the bounds of its property.
     """
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
@@ -80,6 +82,10 @@ class CoreSettings(BaseSettings):
     IFDD_TYPE_URL: str = "http://type/v1"
     IFDD_TS_VOCABULARY_CACHE_TTL: int = 300
     IFDD_TS_VOCABULARY_TIMEOUT: float = 10.0
+    # Units of the unit service: conversion factors (qudt:conversionMultiplier,
+    # qudt:conversionOffset), read only to compare a value with bounds given
+    # in another unit; cache and timeout as for the vocabularies.
+    IFDD_UNIT_URL: str = "http://unit/v1"
 
     # Limits per request: samples written or read, series listed.
     IFDD_TS_MAX_ITEMS: int = 10000

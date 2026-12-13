@@ -20,17 +20,19 @@ from support import FakeServices, settings  # noqa: E402
 @pytest.fixture(autouse=True)
 def _fresh_state():
     """Every test starts with fresh settings, caches and HTTP client."""
-    from ifdd.ts.core import auth, http, vocabulary
+    from ifdd.ts.core import auth, http, units, vocabulary
     from ifdd.ts.core.config import reset_settings
 
     reset_settings()
     auth.reset_auth()
     vocabulary.reset_cache()
+    units.reset_cache()
     http.set_client(None)
     yield
     reset_settings()
     auth.reset_auth()
     vocabulary.reset_cache()
+    units.reset_cache()
     http.set_client(None)
 
 

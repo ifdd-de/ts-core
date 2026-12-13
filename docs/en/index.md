@@ -45,7 +45,9 @@ instance is described in the chapter of the instance
   `ifdd_unit` (the series contract of `ifdd-ts`); no other labels.
 - **Checks.** The property must be defined in its vocabulary in the type
   service; the unit must be one of its applicable units and the value within
-  its bounds, where the vocabulary names them.
+  its bounds, where the vocabulary names them. The bounds hold in the unit of
+  `qudt:hasUnit`; a value in another unit is converted with the factors of
+  the unit service first.
 - **Appending only.** There is no PUT: VictoriaMetrics cannot replace a
   sample. With deduplication on (as in `ifdd-ts`), two samples of the same
   series and time leave the larger value.

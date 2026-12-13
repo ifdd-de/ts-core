@@ -49,10 +49,11 @@ Environment variables (or `.env`):
 | `IFDD_CONTEXT_ROOT` | `ifdd.de` | store pattern of the development user |
 | `IFDD_TS_VM_URL` | `http://victoriametrics:8428` | VictoriaMetrics |
 | `IFDD_TYPE_URL` | `http://type/v1` | type service; every property must be below it |
+| `IFDD_UNIT_URL` | `http://unit/v1` | unit service; asked only to convert a value into the unit of the bounds |
 | `IFDD_TS_MAX_ITEMS` | `10000` | most samples written or read, and most series listed, per request |
 | `IFDD_TS_DEFAULT_RANGE_DAYS` | `30` | time range of `/stores` and `/series` without `start` |
 | `IFDD_TS_LOOKBACK_DAYS` | `3660` | how far back the latest sample is searched without `max_age` |
-| `IFDD_TS_VOCABULARY_CACHE_TTL` | `300` | seconds a vocabulary is kept |
+| `IFDD_TS_VOCABULARY_CACHE_TTL` | `300` | seconds a vocabulary (or a document of units) is kept |
 | `IFDD_TOKEN_CACHE_SIZE`, `IFDD_TOKEN_CACHE_TTL` | `1000`, `300` | cache of validated tokens |
 | `IFDD_TS_VM_TIMEOUT`, `IFDD_TS_VOCABULARY_TIMEOUT` | `30`, `10` | seconds |
 
@@ -159,7 +160,13 @@ property in the type service:
 3. If the property lists `qudt:applicableUnit`, `ifdd_unit` must be one of
    them.
 4. If it has `sh:minInclusive` or `sh:maxInclusive`, the value must lie
-   within.
+   within. The bounds hold in the unit of `qudt:hasUnit`. A value in another
+   unit is converted first: SI value = value × `qudt:conversionMultiplier` +
+   `qudt:conversionOffset` (a missing offset is 0), with the factors of the
+   unit service below `IFDD_UNIT_URL`. The unit service is asked only when
+   the units differ; it is kept like a vocabulary. A unit without conversion
+   gives 422, an unreachable unit service 502. Bounds without
+   `qudt:hasUnit` are compared with the value as sent.
 
 The vocabulary is read with a JSON-LD processor, so prefixes and term names
 do not matter; its context must be inline. A vocabulary is kept for

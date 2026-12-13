@@ -9,7 +9,8 @@ of its namespace in the type service and checks:
 * the unit (label ``ifdd_unit``) is one of its ``qudt:applicableUnit``, if the
   vocabulary lists any (without a list the unit is not checked);
 * the value lies within ``sh:minInclusive`` and ``sh:maxInclusive``, where
-  the vocabulary gives them.
+  the vocabulary gives them. The bounds hold in the unit of ``qudt:hasUnit``;
+  a value in another unit is converted first (see :mod:`.units`).
 
 The namespace of a property is its IRI up to the last ``/`` or ``#``; the
 type service answers the namespace IRI with the vocabulary document
@@ -36,6 +37,7 @@ RDF_TYPE_PROPERTY = "http://www.w3.org/1999/02/22-rdf-syntax-ns#Property"
 QUDT_APPLICABLE_UNIT = "http://qudt.org/schema/qudt/applicableUnit"
 SH_MIN_INCLUSIVE = "http://www.w3.org/ns/shacl#minInclusive"
 SH_MAX_INCLUSIVE = "http://www.w3.org/ns/shacl#maxInclusive"
+QUDT_HAS_UNIT = "http://qudt.org/schema/qudt/hasUnit"
 
 
 class VocabularyError(ValueError):
@@ -54,18 +56,36 @@ class PropertyRule:
     units: frozenset[str]
     minimum: Optional[float] = None
     maximum: Optional[float] = None
+    # Unit the bounds hold in (qudt:hasUnit); None: the bounds have no unit.
+    bounds_unit: Optional[str] = None
 
-    def check(self, unit: str, value: float) -> None:
-        """Raise :class:`VocabularyError` if unit or value do not fit."""
+    @property
+    def bounded(self) -> bool:
+        return self.minimum is not None or self.maximum is not None
+
+    def check_unit(self, unit: str) -> None:
+        """Raise :class:`VocabularyError` if the unit is not applicable."""
         if self.units and unit not in self.units:
             raise VocabularyError(
                 f"unit {unit!r} is not applicable to {self.iri!r}; "
                 f"use one of {sorted(self.units)}"
             )
+
+    def check_bounds(self, value: float, shown: Optional[str] = None) -> None:
+        """Raise :class:`VocabularyError` if ``value`` (in the unit of the bounds) is outside.
+
+        ``shown`` describes the value as sent, when it was converted.
+        """
+        what = shown or f"value {value}"
         if self.minimum is not None and value < self.minimum:
-            raise VocabularyError(f"value {value} of {self.iri!r} is below {self.minimum}")
+            raise VocabularyError(f"{what} of {self.iri!r} is below {self.minimum}")
         if self.maximum is not None and value > self.maximum:
-            raise VocabularyError(f"value {value} of {self.iri!r} is above {self.maximum}")
+            raise VocabularyError(f"{what} of {self.iri!r} is above {self.maximum}")
+
+    def check(self, unit: str, value: float) -> None:
+        """Unit and bounds of a value in the unit of the bounds (no conversion)."""
+        self.check_unit(unit)
+        self.check_bounds(value)
 
 
 _cache: Optional[TTLCache] = None
@@ -121,6 +141,14 @@ def _number(values) -> Optional[float]:
     return None
 
 
+def _iri(values) -> Optional[str]:
+    """The first ``@id`` of an expanded property, or None."""
+    for value in values or ():
+        if isinstance(value, dict) and isinstance(value.get("@id"), str):
+            return value["@id"]
+    return None
+
+
 def parse_vocabulary(document: dict) -> dict[str, PropertyRule]:
     """The properties of a vocabulary document, by IRI.
 
@@ -148,6 +176,7 @@ def parse_vocabulary(document: dict) -> dict[str, PropertyRule]:
             units=units,
             minimum=_number(node.get(SH_MIN_INCLUSIVE)),
             maximum=_number(node.get(SH_MAX_INCLUSIVE)),
+            bounds_unit=_iri(node.get(QUDT_HAS_UNIT)),
         )
     return rules
 

@@ -49,6 +49,9 @@ Paket selbst.
 .. automodule:: ifdd.ts.core.vocabulary
    :members:
 
+.. automodule:: ifdd.ts.core.units
+   :members:
+
 .. automodule:: ifdd.ts.core.vm
    :members:
 

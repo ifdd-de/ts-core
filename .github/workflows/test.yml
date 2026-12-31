@@ -17,8 +17,8 @@ env:
   # The release binary of VictoriaMetrics used by tests/test_vm_integration.py,
   # the same version as in the ifdd-ts template; started with deduplication
   # like there.
-  VM_VERSION: v1.158.0
-  VM_SHA256: e79ed8a7f4c83d5ec11f14e701120ed79d6724a8d613b82c3bcc1505edb0c311
+  VM_VERSION: v1.159.0
+  VM_SHA256: 0c618112363f0e9e98969f344e3d8f478a523a8e040eb87c386d9d722806127f
 
 jobs:
   test:

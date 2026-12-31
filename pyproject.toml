@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ifdd-ts-core"
-version = "26.12.13"
+version = "26.12.14"
 description = "Shared runtime of the IFDD time series API (ifdd-ts-api)"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -13,8 +13,8 @@ license-files = ["LICENSE"]
 maintainers = [{ name = "ifdd.de contributors", email = "maintainers@ifdd.de" }]
 
 dependencies = [
-    "fastapi>=0.167.0,<0.168.0",
-    "uvicorn[standard]~=0.54.0",
+    "fastapi>=0.170.8,<0.171.0",
+    "uvicorn[standard]~=0.58.0",
     "pydantic>=2.14.2,<2.15.0",
     "pydantic-settings>=2.16.2,<2.17",
     "httpx>=0.28.1,<0.30.0",
